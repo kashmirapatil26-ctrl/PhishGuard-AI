@@ -1,3 +1,4 @@
 Flask==3.1.1
-validators==0.35.0
 reportlab==4.4.3
+opencv-python-headless>=4.8
+numpy>=1.24
