@@ -1,54 +1,19 @@
-<!DOCTYPE html>
-<html>
-<head>
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Contact | PhishGuard{% endblock %}
+{% block content %}
+<section class="panel contact-card" aria-labelledby="contact-h">
+    <span class="ico">{{ icon('mail') }}</span>
+    <h1 id="contact-h">Get in Touch</h1>
+    <p>Have feedback, a suggestion or a question? We would like to hear from you. Send us an email.</p>
 
-<title>Contact</title>
+    <div class="email-box{% if placeholder %} unset{% endif %}">
+        <code id="contact-email">{{ contact_email }}</code>
+        <button class="btn primary sm" type="button" id="copy-email" data-email="{{ contact_email }}"{% if placeholder %} disabled{% endif %}>Copy Email</button>
+    </div>
+    <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
 
-<link rel="stylesheet"
-href="{{ url_for('static',filename='css/style.css')}">
-
-</head>
-
-<body>
-
-{% include 'navbar.html' %}
-
-<div class="analyzer-container">
-
-<h1>
-
-Developer
-
-</h1>
-
-<h2>
-
-Mustafa Mehmood Javed
-
-</h2>
-
-<p>
-
-BS Cyber Security
-
-</p>
-
-<p>
-
-Semester Project
-
-</p>
-
-<p>
-
-PhishGuard AI
-
-</p>
-
-</div>
-
-{% include 'footer.html' %}
-
-</body>
-
-</html>
+    <p class="small muted">Please do not send passwords, OTPs, UPI PINs or card numbers.</p>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/contact.js') }}"></script>{% endblock %}

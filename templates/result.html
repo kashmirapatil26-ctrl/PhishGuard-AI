@@ -1,259 +1,78 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-
-    <meta charset="UTF-8">
-
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Analysis Result | PhishGuard AI</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-
-</head>
-
-<body>
-
-{% include 'navbar.html' %}
-
-<div class="result-card fade-in">
-
-    <h1 style="text-align:center; margin-bottom:20px; color:#00E5FF;">
-
-        🛡️ Analysis Completed
-
-    </h1>
-
-    <p style="text-align:center; color:#C6D6E4;">
-
-        Your submitted content has been analyzed successfully.
-
-    </p>
-
-    <br>
-
-    <table>
-
-        <tr>
-
-            <th>Analysis Type</th>
-
-            <td>{{ analysis_type.upper() }}</td>
-
-        </tr>
-
-        <tr>
-
-            <th>Submitted Input</th>
-
-            <td>{{ input_text }}</td>
-
-        </tr>
-
-    </table>
-
-    <br><br>
-
-    <div style="text-align:center;">
-
-        <div class="score">
-
-            {{ result.score }}%
-
-        </div>
-
-        <div class="level">
-
-            Threat Level
-
-        </div>
-
-        {% if result.level == "Low" %}
-
-            <h2 class="safe">
-
-                🟢 LOW
-
-            </h2>
-
-        {% elif result.level == "Medium" %}
-
-            <h2 class="medium">
-
-                🟡 MEDIUM
-
-            </h2>
-
-        {% elif result.level == "High" %}
-
-            <h2 class="high">
-
-                🟠 HIGH
-
-            </h2>
-
-        {% else %}
-
-            <h2 class="critical">
-
-                🔴 CRITICAL
-
-            </h2>
-
-        {% endif %}
-
-    </div>
-
-    <br><br>
-
-    <h2>
-
-        Detection Reasons
-
-    </h2>
-
-    <ul class="reason-list">
-
-        {% for reason in result.reasons %}
-
-        <li>
-
-            ✔ {{ reason }}
-
-        </li>
-
-        {% endfor %}
-
-    </ul>
-
-    <br>
-        <h2>
-
-        🛡 Security Recommendations
-
-    </h2>
-
-    <ul class="reason-list">
-
-        <li>✔ Always verify the website domain before entering credentials.</li>
-
-        <li>✔ Never click suspicious links received via Email or SMS.</li>
-
-        <li>✔ Enable Multi-Factor Authentication (MFA).</li>
-
-        <li>✔ Keep your operating system and browser updated.</li>
-
-        <li>✔ Never share passwords, OTPs or banking information.</li>
-
-        <li>✔ Verify the sender before downloading attachments.</li>
-
-        <li>✔ Report phishing websites to your organization or browser.</li>
-
-    </ul>
-
-    <br><br>
-
-    <h2>
-
-        📊 Threat Level Guide
-
-    </h2>
-
-    <table>
-
-        <tr>
-
-            <th>Risk Score</th>
-
-            <th>Threat Level</th>
-
-        </tr>
-
-        <tr>
-
-            <td>0 - 39</td>
-
-            <td class="safe">🟢 Low</td>
-
-        </tr>
-
-        <tr>
-
-            <td>40 - 59</td>
-
-            <td class="medium">🟡 Medium</td>
-
-        </tr>
-
-        <tr>
-
-            <td>60 - 79</td>
-
-            <td class="high">🟠 High</td>
-
-        </tr>
-
-        <tr>
-
-            <td>80 - 100</td>
-
-            <td class="critical">🔴 Critical</td>
-
-        </tr>
-
-    </table>
-
-    <br><br>
-
-    <div style="display:flex;justify-content:center;gap:20px;flex-wrap:wrap;">
-
-        <a href="/analyzer" class="primary-btn">
-
-            🔄 Analyze Another
-
-        </a>
-
-        <a href="/" class="secondary-btn">
-
-            🏠 Home
-
-        </a>
-
-    </div>
-
+{% extends "base.html" %}
+{% block title %}Result | PhishGuard{% endblock %}
+{% block content %}
+{% set lvl = result.level|lower %}
+{% set kind_label = {'url':'URL','email':'Email','sms':'SMS','qr':'QR code'}[analysis_type] %}
+<div class="page-head">
+    <h1>{{ kind_label }} analysis result</h1>
+    {% if note %}<p>{{ note }}</p>{% endif %}
 </div>
 
-<section class="features">
-
-    <div class="card">
-
-        <h2>
-
-            📌 Summary
-
-        </h2>
-
-        <p>
-
-            This report was generated using PhishGuard AI's
-            intelligent rule-based phishing detection engine.
-            The analysis is based on common phishing indicators
-            including suspicious keywords, URLs, HTTP usage,
-            IP addresses, urgency words, spoofing indicators
-            and social engineering patterns.
-
+<section class="card summary lvl-{{ lvl }}" aria-label="Risk assessment">
+    <div class="score">{{ result.score }}<small>/100</small></div>
+    <div>
+        <div class="level">{{ result.level }} risk</div>
+        <div class="meter" role="img" aria-label="Risk score {{ result.score }} out of 100"><span class="meter-fill" data-score="{{ result.score }}"></span></div>
+        <p class="muted">
+            {% if result.level == 'Low' %}Few warning signs were found. A low score is not a guarantee of safety.
+            {% elif result.level == 'Medium' %}Some warning signs. Verify before you trust it.
+            {% elif result.level == 'High' %}Strong warning signs. Do not interact with it.
+            {% else %}Very likely phishing. Do not click, reply or download.{% endif %}
         </p>
-
     </div>
-
 </section>
 
-{% include 'footer.html' %}
+{% if fields %}
+<section class="card card-pad stack-item">
+    <h2 class="panel-title">What you submitted{% if has_highlights %} <span class="muted small">(suspicious parts are highlighted)</span>{% endif %}</h2>
+    {% for f in fields %}
+    <div class="field-box"><div class="k">{{ f.label }}</div><div class="v">{{ f.html }}</div></div>
+    {% endfor %}
+</section>
+{% endif %}
 
-<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+{% if keywords %}
+<section class="card card-pad stack-item">
+    <h2 class="panel-title">Suspicious keywords found</h2>
+    <ul class="chips">{% for k in keywords %}<li><span class="chip">{{ k }}</span></li>{% endfor %}</ul>
+    {% if explanations %}
+    <h3 class="panel-title why-title">Why they matter</h3>
+    <dl class="why">
+        {% for e in explanations %}<div><dt>{{ e.word }}</dt><dd>{{ e.why }}</dd></div>{% endfor %}
+    </dl>
+    <p class="field-note">One suspicious word alone does not make a message phishing. The score comes from everything the rules found.</p>
+    {% endif %}
+</section>
+{% endif %}
 
-</body>
+<div class="result-grid lvl-{{ lvl }}">
+    <section class="card card-pad">
+        <h2 class="panel-title">Detection reasons</h2>
+        {% if result.reasons %}
+        <ul class="bullets reasons">{% for r in result.reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+        {% else %}
+        <p class="empty-note">No suspicious indicators were found.</p>
+        {% endif %}
+    </section>
+    <section class="card card-pad">
+        <h2 class="panel-title">Security tips for this scan</h2>
+        <ul class="bullets">{% for t in tips %}<li>{{ t }}</li>{% endfor %}</ul>
+    </section>
+</div>
 
-</html>
+<div class="btn-row actions-row">
+    {% if report %}
+    <form action="{{ url_for('download_report') }}" method="POST">
+        <input type="hidden" name="type" value="{{ report.type }}">
+        <input type="hidden" name="origin" value="{{ report.origin }}">
+        <input type="hidden" name="text" value="{{ report.text }}">
+        <input type="hidden" name="sender" value="{{ report.sender }}">
+        <input type="hidden" name="subject" value="{{ report.subject }}">
+        <button class="btn primary" type="submit">Download PDF Report</button>
+    </form>
+    {% endif %}
+    <a class="btn" href="{{ url_for('analyzer', type=analysis_type) }}">Analyze another</a>
+    <a class="btn quiet" href="{{ url_for('scammed') }}">Think you were scammed?</a>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/result.js') }}"></script>{% endblock %}

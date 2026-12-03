@@ -1,45 +1,180 @@
-
-<!DOCTYPE html>
-<html>
-<head>
-<title>About</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
-
-{% include 'navbar.html' %}
-
-<div class="analyzer-container">
-
-<h1>About PhishGuard AI</h1>
-
-<p>
-
-PhishGuard AI is a rule-based phishing detection platform developed as a Cyber Security semester project.
-
-</p>
-
-<br>
-
-<h2>Features</h2>
-
-<ul>
-
-<li>✔ URL Phishing Detection</li>
-
-<li>✔ Email Phishing Detection</li>
-
-<li>✔ SMS Scam Detection</li>
-
-<li>✔ Risk Score Generation</li>
-
-<li>✔ Security Recommendations</li>
-
-</ul>
-
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}About | PhishGuard{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>About PhishGuard</h1>
+    <p>PhishGuard AI is a cybersecurity awareness and phishing detection platform designed to help users identify suspicious digital communication and understand online threats.</p>
 </div>
 
-{% include 'footer.html' %}
+<h2 class="sr-only">What PhishGuard can analyze</h2>
+<div class="feature-cards" id="feature-cards">
+    <button type="button" class="feature" data-target="f-url" aria-expanded="false" aria-controls="f-url">
+        <span class="ico">{{ icon('link') }}</span><b>URL Analysis</b><span class="hint">Tap to read more</span>
+    </button>
+    <button type="button" class="feature" data-target="f-email" aria-expanded="false" aria-controls="f-email">
+        <span class="ico">{{ icon('mail') }}</span><b>Email Detection</b><span class="hint">Tap to read more</span>
+    </button>
+    <button type="button" class="feature" data-target="f-sms" aria-expanded="false" aria-controls="f-sms">
+        <span class="ico">{{ icon('sms') }}</span><b>SMS Protection</b><span class="hint">Tap to read more</span>
+    </button>
+    <button type="button" class="feature" data-target="f-qr" aria-expanded="false" aria-controls="f-qr">
+        <span class="ico">{{ icon('qr') }}</span><b>QR Code Scanning</b><span class="hint">Tap to read more</span>
+    </button>
+</div>
+<div id="feature-details">
+    <section class="panel feature-detail" id="f-url">
+        <h3>URL Analysis</h3>
+        <p>Reads the web address as text and checks it for warning signs: no HTTPS, an IP address or @ symbol in the link, a very long address, many subdomains, hyphens, digits or underscores in the domain name, link shorteners, risky endings such as .zip or .click, and words often used in fake logins (login, verify, paypal and similar). The link is never opened.</p>
+    </section>
+    <section class="panel feature-detail" id="f-email">
+        <h3>Email Detection</h3>
+        <p>Checks the sender address (and whether a brand name in the display name matches the address), then the subject and message for pressure phrases, requests for passwords or OTPs, links that are not HTTPS or are shortened, and mentions of risky attachment types such as .exe or .zip. Suspicious words are highlighted in your text.</p>
+    </section>
+    <section class="panel feature-detail" id="f-sms">
+        <h3>SMS Protection</h3>
+        <p>Looks through a text message for scam wording such as OTP, KYC, prize, blocked or refund requests, plus links and shortened links. Matching words are highlighted, with a plain-language note on why each one matters.</p>
+    </section>
+    <section class="panel feature-detail" id="f-qr">
+        <h3>QR Code Scanning</h3>
+        <p>Upload a PNG or JPG picture of a QR code. PhishGuard reads the text inside it. If that text is a link, it goes through the URL analysis. Otherwise it is checked like an SMS. The link is shown to you as text and is never opened.</p>
+    </section>
+</div>
 
-</body>
-</html>
+<div class="about-tabs" role="tablist" aria-label="About sections" id="about-tabs">
+    <button class="about-tab" role="tab" id="tab-about" aria-controls="panel-about" aria-selected="true" type="button">About PhishGuard</button>
+    <button class="about-tab" role="tab" id="tab-how" aria-controls="panel-how" aria-selected="false" tabindex="-1" type="button">How It Works</button>
+    <button class="about-tab" role="tab" id="tab-risk" aria-controls="panel-risk" aria-selected="false" tabindex="-1" type="button">Risk Assessment</button>
+    <button class="about-tab" role="tab" id="tab-purpose" aria-controls="panel-purpose" aria-selected="false" tabindex="-1" type="button">Our Purpose</button>
+</div>
+
+<div class="card card-pad">
+    <div class="tab-panel" role="tabpanel" id="panel-about" aria-labelledby="tab-about">
+        <h3>What PhishGuard is</h3>
+        <p>PhishGuard is a web app that looks at a link, an email, a text message or a QR code and tells you how many warning signs it contains. You get a risk score from 0 to 100, a risk level, and the exact reasons behind it.</p>
+        <h3>Threats it helps you examine</h3>
+        <ul class="bullets">
+            <li>Look-alike websites and fake login links.</li>
+            <li>Shortened or disguised links.</li>
+            <li>Messages that pressure you or ask for an OTP, PIN or password.</li>
+            <li>Prize, refund and bank-alert bait.</li>
+            <li>Emails that mention risky attachment types.</li>
+            <li>QR codes that hide a link or a payment request.</li>
+        </ul>
+    </div>
+
+    <div class="tab-panel" role="tabpanel" id="panel-how" aria-labelledby="tab-how" hidden>
+        <h3>From input to result</h3>
+        <ol class="bullets numbered">
+            <li>You submit content. PhishGuard only reads it as text. It never opens a link, visits a website or opens an attachment.</li>
+            <li>A set of fixed rules checks the content. Each rule that matches adds points.</li>
+            <li>The points are added up and capped at 100. That total is the risk score.</li>
+            <li>The score is turned into a risk level, and the rules that matched become the detection reasons.</li>
+            <li>Tips are chosen from what was found, and suspicious words are highlighted with an explanation.</li>
+        </ol>
+        <h3>By content type</h3>
+        <ul class="bullets">
+            <li><strong>URLs:</strong> the web address itself.</li>
+            <li><strong>Emails:</strong> the sender address, subject and message.</li>
+            <li><strong>SMS messages:</strong> the text of a message.</li>
+            <li><strong>QR codes:</strong> the text inside the uploaded image. A link is checked like a URL, anything else like an SMS.</li>
+        </ul>
+        <p class="small muted">You can also download a PDF report of any result.</p>
+    </div>
+
+    <div class="tab-panel" role="tabpanel" id="panel-risk" aria-labelledby="tab-risk" hidden>
+        <div class="callout">
+            <p><strong>This is rule-based detection.</strong> PhishGuard does not use machine learning, does not look up website reputation or blacklists, and does not report an accuracy rate. The points below are the real values used in the code.</p>
+        </div>
+        <h3>Risk levels</h3>
+        <table class="rule-table">
+            <thead><tr><th>Level</th><th>Score</th></tr></thead>
+            <tbody>
+                <tr><td><span class="pill low">Low</span></td><td>0 to 39</td></tr>
+                <tr><td><span class="pill medium">Medium</span></td><td>40 to 59</td></tr>
+                <tr><td><span class="pill high">High</span></td><td>60 to 79</td></tr>
+                <tr><td><span class="pill critical">Critical</span></td><td>80 to 100</td></tr>
+            </tbody>
+        </table>
+        <p>When a longer phrase such as "verify account" matches, the shorter word inside it ("verify") is not counted again for the same spot. One suspicious word on its own adds only 10 points, which is not enough to make a message Medium risk.</p>
+
+        <details class="rule-details">
+            <summary>URL rules</summary>
+            <div class="inner">
+            <table class="rule-table">
+                <thead><tr><th>What PhishGuard checks</th><th>Points</th></tr></thead>
+                <tbody>
+                    <tr><td>Address does not start with https://</td><td>+20</td></tr>
+                    <tr><td>Address starts with http:// (added to the line above)</td><td>+10</td></tr>
+                    <tr><td>Contains an IP address</td><td>+20</td></tr>
+                    <tr><td>Contains an @ symbol</td><td>+15</td></tr>
+                    <tr><td>Longer than 75 characters</td><td>+15</td></tr>
+                    <tr><td>More than 3 dots (many subdomains)</td><td>+10</td></tr>
+                    <tr><td>Hyphen in the domain name</td><td>+10</td></tr>
+                    <tr><td>Number in the domain name</td><td>+5</td></tr>
+                    <tr><td>Known link shortener (bit.ly, tinyurl, goo.gl, ow.ly, is.gd, buff.ly, t.co, rebrand.ly)</td><td>+25</td></tr>
+                    <tr><td>Each suspicious word found in the address: login, secure, verify, bank, account, update, password, signin, paypal, confirm, wallet, security, billing, recover, reset, invoice, amazon, microsoft, apple, facebook</td><td>+8 each</td></tr>
+                    <tr><td>More than one // in the address</td><td>+10</td></tr>
+                    <tr><td>Contains % (encoded characters)</td><td>+8</td></tr>
+                    <tr><td>Underscore in the domain name</td><td>+8</td></tr>
+                    <tr><td>Path longer than 40 characters</td><td>+8</td></tr>
+                    <tr><td>More than 3 = signs (many parameters)</td><td>+10</td></tr>
+                    <tr><td>Hex-encoded characters such as %2F</td><td>+10</td></tr>
+                    <tr><td>Risky ending: .zip, .review, .country, .click, .work, .gq</td><td>+15</td></tr>
+                    <tr><td>More than 6 / characters</td><td>+5</td></tr>
+                </tbody>
+            </table>
+            </div>
+        </details>
+
+        <details class="rule-details">
+            <summary>Email rules</summary>
+            <div class="inner">
+            <table class="rule-table">
+                <thead><tr><th>What PhishGuard checks</th><th>Points</th></tr></thead>
+                <tbody>
+                    <tr><td>Sender domain has a hyphen or a digit</td><td>+15</td></tr>
+                    <tr><td>Sender domain ends in .zip, .click, .gq, .work, .review, .country, .xyz or .top</td><td>+15</td></tr>
+                    <tr><td>Display name mentions a known brand (paypal, amazon, microsoft, apple, google, netflix, bank, hdfc, sbi, icici) but the address is from a different domain (counted once)</td><td>+20</td></tr>
+                    <tr><td>Each suspicious phrase in the subject or message (see the list below)</td><td>+10 each</td></tr>
+                    <tr><td>Message contains one or more links</td><td>+10</td></tr>
+                    <tr><td>A link does not use HTTPS</td><td>+10</td></tr>
+                    <tr><td>Contains a shortened link</td><td>+15</td></tr>
+                    <tr><td>Mentions a risky attachment type: .exe, .scr, .zip, .js, .vbs, .docm (counted once)</td><td>+15</td></tr>
+                </tbody>
+            </table>
+            <p class="small muted">Email phrases: urgent, verify, verification, password, click, bank, winner, gift, lottery, limited, confirm, account suspended, suspended, immediately, expire, expires, locked, security alert, dear customer, update your, login, social security, wire transfer, act now, verify account, update your account, click here, bank details, claim your prize, immediate action required, otp.</p>
+            </div>
+        </details>
+
+        <details class="rule-details">
+            <summary>SMS rules</summary>
+            <div class="inner">
+            <table class="rule-table">
+                <thead><tr><th>What PhishGuard checks</th><th>Points</th></tr></thead>
+                <tbody>
+                    <tr><td>Each suspicious keyword or phrase (see the list below)</td><td>+10 each</td></tr>
+                    <tr><td>Message contains a link</td><td>+15</td></tr>
+                    <tr><td>Contains a shortened link</td><td>+15</td></tr>
+                </tbody>
+            </table>
+            <p class="small muted">SMS keywords: otp, prize, winner, click, verify, urgent, limited offer, claim, gift, bank, kyc, blocked, suspended, expire, expires, free, reward, refund, immediately, pin, verify account, account suspended, click here, password, bank details, claim your prize, update your account, immediate action required.</p>
+            </div>
+        </details>
+
+        <p>Because the rules are fixed, PhishGuard can miss a well-made scam and can flag a genuine message that happens to use words like "verify" or "bank". Treat the result as a second opinion, not a verdict.</p>
+    </div>
+
+    <div class="tab-panel" role="tabpanel" id="panel-purpose" aria-labelledby="tab-purpose" hidden>
+        <h3>Why awareness matters</h3>
+        <p>Phishing works because it looks convincing and arrives when you are busy. The best defence is a moment of doubt before you click.</p>
+        <p>PhishGuard slows that moment down. It points at the details people usually miss, such as a look-alike domain, a shortened link or a message that pushes you to share an OTP, so you can make a calmer decision.</p>
+        <p>Think before you click. If something feels urgent, unexpected or too good to be true, stop and check it through the official app or website yourself.</p>
+    </div>
+</div>
+
+<div class="callout warn" role="note">
+    <p><strong>PhishGuard is an awareness and assistance tool. Its results are not a guarantee that a URL, message, or email is completely safe or malicious, and it is not an official security certification.</strong></p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/about.js') }}"></script>{% endblock %}
