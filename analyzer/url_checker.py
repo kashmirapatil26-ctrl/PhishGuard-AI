@@ -7,8 +7,11 @@ def analyze_url(url):
 
     score = 0
     reasons = []
+    matched = []
+    flags = set()
 
-    parsed = urlparse(url)
+    url = url.strip()
+    parsed = urlparse(url if "://" in url else "//" + url)
 
     domain = parsed.netloc.lower()
 
@@ -21,6 +24,7 @@ def analyze_url(url):
     if not url.startswith("https://"):
         score += 20
         reasons.append("Website does not use HTTPS.")
+        flags.add("no_https")
 
     # -------------------------
     # HTTP
@@ -29,6 +33,7 @@ def analyze_url(url):
     if url.startswith("http://"):
         score += 10
         reasons.append("Website uses insecure HTTP protocol.")
+        flags.add("http")
 
     # -------------------------
     # IP Address
@@ -37,6 +42,7 @@ def analyze_url(url):
     if re.search(r"\d+\.\d+\.\d+\.\d+", url):
         score += 20
         reasons.append("URL contains an IP Address.")
+        flags.add("ip")
 
     # -------------------------
     # @ Symbol
@@ -45,6 +51,7 @@ def analyze_url(url):
     if "@" in url:
         score += 15
         reasons.append("Contains '@' symbol.")
+        flags.add("at_symbol")
 
     # -------------------------
     # Long URL
@@ -94,9 +101,11 @@ def analyze_url(url):
     ]
 
     for short in shorteners:
-        if short in domain:
+        if domain == short or domain.endswith("." + short) or (short == "tinyurl" and short in domain):
             score += 25
             reasons.append("Shortened URL detected.")
+            flags.add("shortener")
+            matched.append(short)
 
     # -------------------------
     # Suspicious Keywords
@@ -153,6 +162,8 @@ def analyze_url(url):
             score += 8
 
             reasons.append(f"Suspicious keyword detected: {word}")
+            matched.append(word)
+            flags.add("keywords")
 
     # -------------------------
     # Multiple //
@@ -229,6 +240,8 @@ def analyze_url(url):
             score += 15
 
             reasons.append(f"Suspicious TLD: {ext}")
+            matched.append(ext)
+            flags.add("tld")
 
     # -------------------------
     # Excessive Slash Count
@@ -252,6 +265,10 @@ def analyze_url(url):
 
         "level": level,
 
-        "reasons": reasons
+        "reasons": reasons,
+
+        "keywords": matched,
+
+        "flags": sorted(flags)
 
     }
