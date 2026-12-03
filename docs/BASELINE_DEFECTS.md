@@ -1,0 +1,3 @@
+- www.microsoft.com was flagged as a shortened URL (baseline score 33) because the code searched for "t.co" anywhere in the text.
+- The word "bankruptcy" matched the keyword "bank".
+- The PDF report was written to one fixed file name on the server for every user.
