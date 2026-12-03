@@ -1,218 +1,47 @@
-# 🛡️ PhishGuard AI
+# PhishGuard
 
-**PhishGuard AI** is a modern phishing detection platform developed using **Python** and **Flask**. It helps users analyze suspicious **URLs, Emails, and SMS messages** using a rule-based phishing detection engine to identify potential cyber threats and provide security recommendations.
+A Flask web app that checks links, emails, text messages and QR codes for phishing warning signs using fixed, rule-based detection. It never opens a link. **No database is used.**
 
----
+## Features
+- **Analyzer** with four modes: URL, Email, SMS and QR Code. The button label changes with the mode (Analyze URL / Email / SMS / QR Code).
+- **Try Example**: one button that loads a different example for the selected mode (safe, low, suspicious and high-risk samples). Examples use reserved or non-existent domains and are never auto-analyzed.
+- **QR scanner**: PNG/JPG/JPEG, validated by file content and size. A link inside the QR code goes to the URL analyzer, other text goes to the SMS analyzer. Nothing is ever opened.
+- **Results**: risk score, level, detection reasons, highlighted suspicious keywords with explanations (HTML-escaped), tips matched to the findings, PDF report.
+- **Quiz**: Easy / Medium / Hard / Mixed, 45 questions, fresh shuffled set each round, answers and options shuffled, explanation after you confirm each answer.
+- **Scammed?**: 12 scam types with warning signs, immediate steps, evidence to keep, and Indian official reporting resources (cybercrime.gov.in, 1930, Sanchar Saathi, RBI, SEBI, NPCI, National Consumer Helpline, UIDAI).
+- **About**: expandable feature cards and four tabs (About PhishGuard, How It Works, Risk Assessment, Our Purpose). The Risk Assessment tab lists the real scoring rules.
+- **Contact**: simple contact information with a Copy Email button. No form, no mailto, nothing is sent or stored.
+- **Home**: a cinematic, simulated breach screen. Alert windows appear, dim into the background, then the tagline emerges over them. It replays on every visit to Home, can be skipped, and is shown instantly for reduced-motion users. The alerts are visual effects only; nothing on the visitor's device is scanned.
+- The Dashboard was removed (page, route, scan statistics and charts).
 
-## 📌 Overview
-
-Phishing remains one of the most common cyber threats. This project demonstrates how rule-based detection techniques can identify suspicious indicators in URLs, emails, and SMS messages, helping users recognize and avoid phishing attacks.
-
----
-
-## ✨ Features
-
-- 🌐 URL Phishing Analysis
-- 📧 Email Phishing Detection
-- 📱 SMS Scam Detection
-- 📊 Risk Score Calculation
-- 🚨 Threat Level Classification
-- 📝 Detailed Detection Reasons
-- 📄 PDF Report Generation
-- 🎨 Modern Cybersecurity User Interface
-- ⚡ Fast Rule-Based Analysis
-- 🔒 Privacy-Friendly (No Database Required)
-
----
-
-## 🛠️ Technologies Used
-
-### Backend
-- Python
-- Flask
-
-### Frontend
-- HTML5
-- CSS3
-- JavaScript
-
-### Libraries
-- ReportLab
-- Jinja2
-
----
-
-## 📂 Project Structure
-
-```text
-PhishGuard-AI/
-│
-├── analyzer/
-│   ├── __init__.py
-│   ├── url_checker.py
-│   ├── email_checker.py
-│   ├── sms_checker.py
-│   ├── risk_engine.py
-│   └── report_generator.py
-│
-├── static/
-│   ├── css/
-│   │   └── style.css
-│   ├── js/
-│   │   └── script.js
-│   └── images/
-│
-├── templates/
-│   ├── index.html
-│   ├── analyzer.html
-│   ├── result.html
-│   ├── about.html
-│   ├── contact.html
-│   ├── navbar.html
-│   └── footer.html
-│
-├── app.py
-├── requirements.txt
-└── README.md
+## Run (Windows, VS Code terminal)
 ```
-
----
-
-## ⚙️ Installation
-
-Clone the repository:
-
-```bash
-git clone https://github.com/mustafajaved304/PhishGuard-AI.git
-```
-
-Open the project:
-
-```bash
-cd PhishGuard-AI
-```
-
-Create a virtual environment:
-
-```bash
-python -m venv venv
-```
-
-Activate the virtual environment (Windows):
-
-```bash
+cd PhishGuard-AI-main
+py -m venv venv
 venv\Scripts\activate
-```
-
-Install the required packages:
-
-```bash
 pip install -r requirements.txt
-```
-
-Run the application:
-
-```bash
 python app.py
 ```
+Open http://127.0.0.1:5000. In PowerShell, if activation is blocked, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` first (or use Command Prompt). Fonts (Orbitron, Inter, JetBrains Mono) load from Google Fonts, so the first load needs internet; without it the site falls back to system fonts.
 
-Open your browser and visit:
+## Set your contact email
+Open `config.py` and change `CONTACT_EMAIL` (or set the `PHISHGUARD_CONTACT_EMAIL` environment variable). It ships with the placeholder `your-email@example.com`; while it is unchanged the Contact page says it is a placeholder and disables Copy Email.
 
+## Tests
 ```
-http://127.0.0.1:5000
+pip install pypdf
+python -m unittest discover -s tests -v
 ```
+The tests also check that every point value listed on the About page matches the analyzer code.
 
----
+## Project layout
+- `app.py` routes; `config.py` settings (contact email, limits)
+- `analyzer/` url/email/sms checkers, `risk_engine`, `security_tips`, `explain`, `highlight`, `qr_scanner`, `report_generator`, `examples`, `quiz_questions`, `scam_guide`
+- `templates/` one template per page, `static/` css, js, images
+- `tools/generate_qr_examples.py` rebuilds the sample QR images
+- `tests/` automated tests
 
-## 🔍 Detection Modules
-
-### 🌐 URL Analyzer
-
-Checks for phishing indicators such as:
-
-- Suspicious keywords
-- IP-based URLs
-- URL shorteners
-- Excessive subdomains
-- Fake login pages
-- Missing HTTPS
-- Suspicious domain patterns
-
-### 📧 Email Analyzer
-
-Detects:
-
-- Urgent phishing language
-- Credential requests
-- Fake banking emails
-- Spoofing indicators
-- Suspicious links
-- Social engineering techniques
-
-### 📱 SMS Analyzer
-
-Identifies:
-
-- Fake prize messages
-- OTP scams
-- Banking fraud
-- Account verification scams
-- Suspicious shortened links
-- Urgent payment requests
-
----
-
-## 📊 Output
-
-After analysis, the application provides:
-
-- ✅ Risk Score
-- ✅ Threat Level
-- ✅ Detection Reasons
-- ✅ Security Recommendations
-- ✅ Downloadable PDF Report
-
----
-
-## 🎯 Project Objectives
-
-- Improve phishing awareness
-- Demonstrate rule-based threat detection
-- Provide an easy-to-use cybersecurity tool
-- Help users identify suspicious online content
-- Promote safer browsing and communication practices
-
----
-
-## 🚀 Future Improvements
-
-- Machine Learning-based phishing detection
-- VirusTotal API integration
-- URL reputation services
-- Browser extension
-- Email attachment scanning
-- User authentication
-- Threat history dashboard
-- Cloud deployment
-
----
-
-## 👨‍💻 Developer
-
-**Mustafa Mehmood Javed**
-
-**GitHub:** https://github.com/mustafajaved304
-
----
-
-## 🤝 Contributing
-
-Contributions, suggestions, and improvements are welcome. Feel free to fork the repository and submit a pull request.
-
----
-
-## 📄 License
-
-This project is developed for educational and learning purposes.
-
-© 2026 Mustafa Mehmood Javed. All Rights Reserved.
+## Notes
+- Set `FLASK_DEBUG=1` only on your own machine when developing; the debugger must never be exposed publicly.
+- Quiz history (recently shown question ids) is kept in your browser's localStorage, with a signed session cookie as a fallback.
+- The Home background is `static/images/cyber-bg.jpg` (your Image 1). A higher-resolution version will look sharper on large screens.
