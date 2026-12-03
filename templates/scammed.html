@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Scammed? | PhishGuard{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>Scammed?</h1>
+    <p>If you think you have been scammed, stay calm and act quickly. Choose what happened below for steps, evidence to keep, and where to report in India.</p>
+</div>
+
+<section class="emergency" aria-labelledby="em-h">
+    <h2 id="em-h">Lost money or shared financial details? Do these first</h2>
+    <ol>
+        <li>Call your bank or payment provider on the official number (on your card, passbook or app) and ask them to block the card, account or UPI.</li>
+        <li>Call the Cyber Financial Fraud Helpline <strong>1930</strong> as soon as possible.</li>
+        <li>Report the incident on the National Cyber Crime Reporting Portal.</li>
+    </ol>
+    <div class="btn-row">
+        <a class="helpline" href="tel:1930" aria-label="Call the Cyber Financial Fraud Helpline 1930"><b>1930</b> Cyber Financial Fraud Helpline</a>
+        <a class="btn primary" href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer">Open cybercrime.gov.in</a>
+    </div>
+    <p class="small">Official Government of India resources. If someone is in immediate danger, call 112.</p>
+</section>
+
+<section class="panel upi-box" aria-labelledby="upi-h">
+    <h2 id="upi-h">Paid through UPI? Follow the dispute process</h2>
+    <ol>
+        <li>First raise a complaint inside the UPI app you used for the transaction, or with your bank or payment provider.</li>
+        <li>If it is not resolved, ask your bank or payment provider how to escalate the complaint.</li>
+    </ol>
+    <p class="small muted">PhishGuard does not file complaints for you. Use the official channels above.</p>
+</section>
+
+<h2 id="pick-h">What happened?</h2>
+<div class="scam-grid" id="scam-grid" role="group" aria-labelledby="pick-h">
+    {% for c in categories %}
+    <button type="button" class="scam-card" data-target="scam-{{ c.slug }}" aria-pressed="false" aria-controls="scam-{{ c.slug }}">
+        <b>{{ c.title }}</b><span>{{ c.short }}</span>
+    </button>
+    {% endfor %}
+</div>
+
+<div id="scam-details">
+{% for c in categories %}
+<section class="card scam-detail" id="scam-{{ c.slug }}" aria-labelledby="h-{{ c.slug }}">
+    <h2 id="h-{{ c.slug }}">{{ c.title }}</h2>
+    <p class="meaning"><strong>What it means:</strong> {{ c.meaning }}</p>
+    <div class="detail-grid">
+        <div>
+            <h3>Common warning signs</h3>
+            <ul class="bullets">{% for s in c.signs %}<li>{{ s }}</li>{% endfor %}</ul>
+            <h3 class="why-title">Evidence to preserve</h3>
+            <ul class="bullets">{% for s in c.evidence %}<li>{{ s }}</li>{% endfor %}</ul>
+        </div>
+        <div>
+            <h3>Immediate steps</h3>
+            <ol class="bullets numbered">{% for s in c.steps %}<li>{{ s }}</li>{% endfor %}</ol>
+        </div>
+    </div>
+    <h3 class="why-title">Where and how to report</h3>
+    <div class="resources">
+        {% for r in c.report %}
+        <div class="resource{% if r.official %} official{% endif %}">
+            <span class="badge">{% if r.official %}Official{% else %}Private or your provider{% endif %}</span>
+            <h4>{{ r.name }}</h4>
+            <p class="by">{{ r.by }}</p>
+            <p>{{ r.note }}</p>
+            {% if r.phone %}<p class="contact">Helpline: {{ r.phone }}</p>{% endif %}
+            {% if r.url %}<a class="btn sm" href="{{ r.url }}" target="_blank" rel="noopener noreferrer">Open official site</a>
+            <p class="contact small muted">{{ r.url|replace('https://', '') }}</p>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endfor %}
+</div>
+
+<div class="disclaimer" role="note">
+    <p><strong>{{ never }}</strong></p>
+    <p>PhishGuard only gives guidance. It does not file complaints, recover money or block transactions. Beware of anyone who offers to get your money back for a fee. Helpline numbers and portals can change, so confirm them on the official websites.</p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/scammed.js') }}"></script>{% endblock %}

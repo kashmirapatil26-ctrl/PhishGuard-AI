@@ -1,377 +1,87 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Analyzer | PhishGuard{% endblock %}
+{% set labels = {'url': 'Analyze URL', 'email': 'Analyze Email', 'sms': 'Analyze SMS', 'qr': 'Analyze QR Code'} %}
+{% block content %}
+<div class="page-head">
+    <h1>Analyzer</h1>
+    <p>Choose what you want to check. Nothing you enter is stored, and links are never opened.</p>
+</div>
 
-<head>
+{% if error %}<div class="alert error" role="alert" id="server-error">{{ error }}</div>{% endif %}
 
-    <meta charset="UTF-8">
+<div class="card card-pad">
+    <div class="tabs" role="group" aria-label="Analyzer type" id="tabs">
+        <a class="tab" href="{{ url_for('analyzer', type='url') }}" data-kind="url"{% if kind == 'url' %} aria-current="true"{% endif %}>{{ icon('link') }}URL</a>
+        <a class="tab" href="{{ url_for('analyzer', type='email') }}" data-kind="email"{% if kind == 'email' %} aria-current="true"{% endif %}>{{ icon('mail') }}Email</a>
+        <a class="tab" href="{{ url_for('analyzer', type='sms') }}" data-kind="sms"{% if kind == 'sms' %} aria-current="true"{% endif %}>{{ icon('sms') }}SMS</a>
+        <a class="tab" href="{{ url_for('analyzer', type='qr') }}" data-kind="qr"{% if kind == 'qr' %} aria-current="true"{% endif %}>{{ icon('qr') }}QR Code</a>
+    </div>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <form id="analyze-form" method="post" action="{{ '/qr' if kind == 'qr' else '/analyze' }}" enctype="multipart/form-data">
+        <input type="hidden" name="type" id="type-field" value="{{ kind }}">
 
-    <title>PhishGuard AI | Analyzer</title>
+        <fieldset class="group" data-kind="url" {% if kind != 'url' %}hidden disabled{% endif %}>
+            <p class="panel-desc">Checks a web address for fake-login patterns, missing HTTPS, shortened links and more. The link is never opened.</p>
+            <label for="url-text">Web address</label>
+            <input type="text" id="url-text" name="text" class="mono-input" required maxlength="{{ max_url }}" autocomplete="off" spellcheck="false" placeholder="https://example.com/login">
+        </fieldset>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+        <fieldset class="group" data-kind="email" {% if kind != 'email' %}hidden disabled{% endif %}>
+            <p class="panel-desc">Checks the sender, subject and message for pressure tactics, credential requests and risky links.</p>
+            <label for="email-sender">Sender <span class="muted">(optional)</span></label>
+            <input type="text" id="email-sender" name="sender" maxlength="300" autocomplete="off" spellcheck="false" placeholder="Name &lt;address@example.com&gt;">
+            <label for="email-subject">Subject <span class="muted">(optional)</span></label>
+            <input type="text" id="email-subject" name="subject" maxlength="300" autocomplete="off" placeholder="Subject line">
+            <label for="email-text">Email content</label>
+            <textarea id="email-text" name="text" required maxlength="{{ max_text }}" placeholder="Paste the email message here"></textarea>
+        </fieldset>
 
-</head>
+        <fieldset class="group" data-kind="sms" {% if kind != 'sms' %}hidden disabled{% endif %}>
+            <p class="panel-desc">Checks a text message for fake OTP requests, bank alerts, prize claims and links.</p>
+            <label for="sms-text">SMS content</label>
+            <textarea id="sms-text" name="text" required maxlength="{{ max_text }}" placeholder="Paste the text message here"></textarea>
+        </fieldset>
 
-<body>
+        <fieldset class="group" data-kind="qr" {% if kind != 'qr' %}hidden disabled{% endif %}>
+            <p class="panel-desc">Upload a picture of a QR code. PhishGuard reads the text inside it and checks that text. It never opens the link.</p>
+            <label for="qr-file">QR code image</label>
+            <div class="dropzone">
+                <input type="file" id="qr-file" name="qr_image" accept=".png,.jpg,.jpeg,image/png,image/jpeg" required>
+                <p class="field-note">PNG, JPG or JPEG, up to 4 MB.</p>
+                <div class="qr-preview" id="qr-preview" hidden>
+                    <img id="qr-preview-img" alt="Preview of the selected QR code">
+                    <div><strong id="qr-preview-name"></strong><p class="field-note" id="qr-preview-note"></p></div>
+                </div>
+            </div>
+        </fieldset>
 
-{% include 'navbar.html' %}
+        <p class="field-error" id="client-error" role="alert" hidden></p>
 
-<section class="analyzer-container fade-in">
-
-    <h1>
-
-        🛡️ PhishGuard AI Analyzer
-
-    </h1>
-
-    <p style="text-align:center;margin-bottom:35px;color:#C6D6E4;">
-
-        Analyze suspicious URLs, Emails and SMS messages
-        using our intelligent phishing detection engine.
-
-    </p>
-
-    <form action="/analyze" method="POST">
-
-        <label>
-
-            Select Analysis Type
-
-        </label>
-
-        <select name="type" required>
-
-            <option value="url">
-
-                🌐 URL Phishing Detection
-
-            </option>
-
-            <option value="email">
-
-                📧 Email Phishing Detection
-
-            </option>
-
-            <option value="sms">
-
-                📱 SMS Scam Detection
-
-            </option>
-
-        </select>
-
-        <label>
-
-            Paste your content below
-
-        </label>
-
-        <textarea
-
-            name="text"
-
-            placeholder="Example:
-
-https://paypal-login-secure.com
-
-OR
-
-Paste suspicious email here...
-
-OR
-
-Paste suspicious SMS here..."
-
-            required>
-
-        </textarea>
-
-        <button type="submit">
-
-            🔍 Analyze Now
-
-        </button>
-
+        <div class="form-actions">
+            <button class="btn primary lg" type="submit" id="analyze-btn">{{ labels[kind] }}</button>
+            <button class="btn lg" type="button" id="try-example">Try Example</button>
+            <span class="example-note" id="example-note" aria-live="polite"></span>
+        </div>
     </form>
-
-</section>
-
-<!-- ================================= -->
-<!-- FEATURES -->
-<!-- ================================= -->
-
-<section class="features">
-
-<div class="card">
-
-<h2>
-
-🌐 URL Analysis
-
-</h2>
-
-<p>
-
-Checks HTTPS,
-IP Address,
-Suspicious Keywords,
-Long URLs,
-Shortened Links,
-Special Characters
-and Subdomains.
-
-</p>
-
 </div>
 
-<div class="card">
-
-<h2>
-
-📧 Email Analysis
-
-</h2>
-
-<p>
-
-Detects urgency,
-password scams,
-bank fraud,
-spoofing attempts,
-gift scams
-and phishing language.
-
-</p>
-
-</div>
-
-<div class="card">
-
-<h2>
-
-📱 SMS Analysis
-
-</h2>
-
-<p>
-
-Identifies OTP scams,
-fake banking alerts,
-prize scams,
-verification fraud,
-and malicious links.
-
-</p>
-
-</div>
-
-</section>
-<!-- ================================= -->
-<!-- HOW DETECTION WORKS -->
-<!-- ================================= -->
-
-<section class="features">
-
-    <div class="card">
-
-        <h2>⚡ Fast Detection</h2>
-
-        <p>
-
-            The analyzer scans your input in seconds
-            using multiple phishing detection rules.
-
-        </p>
-
+<section class="section" aria-labelledby="levels-h">
+    <h2 id="levels-h">How to read the risk level</h2>
+    <div class="card card-pad">
+        <table class="levels-table">
+            <tbody>
+                <tr><td><span class="pill low">Low</span></td><td>0 to 39</td><td>Few warning signs were found.</td></tr>
+                <tr><td><span class="pill medium">Medium</span></td><td>40 to 59</td><td>Some warning signs. Verify before you trust it.</td></tr>
+                <tr><td><span class="pill high">High</span></td><td>60 to 79</td><td>Strong signs of phishing. Do not interact with it.</td></tr>
+                <tr><td><span class="pill critical">Critical</span></td><td>80 to 100</td><td>Very likely an attack. Do not click, reply or download.</td></tr>
+            </tbody>
+        </table>
     </div>
-
-    <div class="card">
-
-        <h2>🛡️ Security Checks</h2>
-
-        <p>
-
-            URLs, Emails and SMS messages are checked
-            for suspicious indicators commonly used
-            by cyber criminals.
-
-        </p>
-
-    </div>
-
-    <div class="card">
-
-        <h2>📊 Risk Score</h2>
-
-        <p>
-
-            Every analysis generates a Risk Score,
-            Threat Level,
-            Detection Reasons
-            and Security Recommendations.
-
-        </p>
-
-    </div>
-
 </section>
 
-<!-- ================================= -->
-<!-- THREAT LEVEL GUIDE -->
-<!-- ================================= -->
-
-<section class="features">
-
-    <div class="card">
-
-        <h2 style="color:#2ECC71;">
-
-            🟢 LOW
-
-        </h2>
-
-        <p>
-
-            Very few suspicious indicators detected.
-
-        </p>
-
-    </div>
-
-    <div class="card">
-
-        <h2 style="color:#F1C40F;">
-
-            🟡 MEDIUM
-
-        </h2>
-
-        <p>
-
-            Some phishing indicators detected.
-
-            Verify carefully before trusting.
-
-        </p>
-
-    </div>
-
-    <div class="card">
-
-        <h2 style="color:#E67E22;">
-
-            🟠 HIGH
-
-        </h2>
-
-        <p>
-
-            Strong phishing indicators detected.
-
-            Avoid interacting with the content.
-
-        </p>
-
-    </div>
-
-    <div class="card">
-
-        <h2 style="color:#E74C3C;">
-
-            🔴 CRITICAL
-
-        </h2>
-
-        <p>
-
-            Highly dangerous.
-
-            Do not open links or provide credentials.
-
-        </p>
-
-    </div>
-
-</section>
-
-<!-- ================================= -->
-<!-- SECURITY TIPS -->
-<!-- ================================= -->
-
-<section class="features">
-
-    <div class="card">
-
-        <h2>
-
-            💡 Cyber Security Tips
-
-        </h2>
-
-        <ul style="margin-top:20px; line-height:2;">
-
-            <li>✔ Always verify website domains.</li>
-
-            <li>✔ Never share passwords or OTPs.</li>
-
-            <li>✔ Enable Multi-Factor Authentication.</li>
-
-            <li>✔ Avoid clicking unknown links.</li>
-
-            <li>✔ Keep your browser updated.</li>
-
-            <li>✔ Verify the sender before responding.</li>
-
-        </ul>
-
-    </div>
-
-</section>
-
-<!-- ================================= -->
-<!-- CALL TO ACTION -->
-<!-- ================================= -->
-
-<section class="hero" style="min-height:40vh;">
-
-    <div class="hero-text">
-
-        <h1>
-
-            Stay Safe Online
-
-        </h1>
-
-        <p>
-
-            Phishing attacks are increasing every day.
-            Analyze suspicious content before clicking.
-
-        </p>
-
-        <a href="/" class="primary-btn">
-
-            Back to Home
-
-        </a>
-
-    </div>
-
-    <div class="hero-image">
-
-        🔐
-
-    </div>
-
-</section>
-
-{% include 'footer.html' %}
-
-<script src="{{ url_for('static', filename='js/script.js') }}"></script>
-
-</body>
-
-</html>
+<script type="application/json" id="examples-data">{{ examples|tojson }}</script>
+<script type="application/json" id="analyzer-config">{{ {'labels': labels, 'initial': kind}|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/analyzer.js') }}"></script>{% endblock %}

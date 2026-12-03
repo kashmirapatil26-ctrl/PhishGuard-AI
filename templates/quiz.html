@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Quiz | PhishGuard{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>Phishing awareness quiz</h1>
+    <p>{{ quiz_length }} questions per round. Every round is a fresh, shuffled set, and each answer comes with an explanation.</p>
+</div>
+
+<div id="quiz-error" class="alert error" role="alert" hidden></div>
+
+<!-- 1. choose a difficulty -->
+<section id="quiz-setup" class="card card-pad" aria-labelledby="setup-h">
+    <h2 id="setup-h">Choose a difficulty</h2>
+    <fieldset class="levels-grid" id="level-picker">
+        <legend class="sr-only">Difficulty</legend>
+        <label class="level-option"><input type="radio" name="difficulty" value="easy"><span class="box"><b>Easy</b><span>Basic cybersecurity and phishing awareness questions.</span></span></label>
+        <label class="level-option"><input type="radio" name="difficulty" value="medium"><span class="box"><b>Medium</b><span>Practical questions involving suspicious links, emails, SMS, OTPs, and online scams.</span></span></label>
+        <label class="level-option"><input type="radio" name="difficulty" value="hard"><span class="box"><b>Hard</b><span>More challenging real-world scenarios requiring careful judgment.</span></span></label>
+        <label class="level-option"><input type="radio" name="difficulty" value="mixed"><span class="box"><b>Mixed</b><span>A combination of Easy, Medium, and Hard questions.</span></span></label>
+    </fieldset>
+    <div class="form-actions">
+        <button class="btn primary lg" id="start-btn" type="button" disabled>Start Quiz</button>
+        <span class="example-note" id="start-hint">Choose a difficulty to begin.</span>
+    </div>
+</section>
+
+<!-- 2. questions -->
+<section id="quiz-play" class="card card-pad" hidden aria-live="polite">
+    <div class="quiz-top"><span id="q-count">Question 1 of {{ quiz_length }}</span><span id="q-meta"></span></div>
+    <div class="progress" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="{{ quiz_length }}" aria-valuenow="0" id="q-progress"><i></i></div>
+    <p class="q-text" id="q-text"></p>
+    <div class="options" role="radiogroup" aria-labelledby="q-text" id="q-options"></div>
+    <div id="q-feedback" hidden></div>
+    <p class="hint-line" id="q-hint"></p>
+    <button class="btn primary" id="q-action" type="button" disabled>Confirm answer</button>
+</section>
+
+<!-- 3. results -->
+<section id="quiz-results" class="card card-pad" hidden aria-labelledby="res-h">
+    <h2 id="res-h">Quiz complete</h2>
+    <div class="result-big" id="r-score"></div>
+    <p id="r-message" class="lead"></p>
+    <div class="stat-grid">
+        <div class="stat"><b id="r-attempted"></b><span>Questions attempted</span></div>
+        <div class="stat"><b id="r-correct"></b><span>Correct answers</span></div>
+        <div class="stat"><b id="r-incorrect"></b><span>Incorrect answers</span></div>
+        <div class="stat"><b id="r-percent"></b><span>Percentage</span></div>
+    </div>
+    <p>Difficulty: <strong id="r-difficulty"></strong></p>
+    <div class="btn-row">
+        <button class="btn primary" id="again-btn" type="button">Restart Quiz</button>
+        <button class="btn" id="change-btn" type="button">Choose another difficulty</button>
+        <a class="btn quiet" href="{{ url_for('analyzer') }}">Open the analyzer</a>
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/quiz.js') }}"></script>{% endblock %}

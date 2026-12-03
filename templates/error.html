@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }} | PhishGuard{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>{% if code == 404 %}Page not found{% else %}Something went wrong{% endif %}</h1>
+    <p>{{ message }}</p>
+</div>
+<div class="btn-row">
+    <a class="btn primary" href="{{ url_for('home') }}">Back to Home</a>
+    <a class="btn" href="{{ url_for('analyzer') }}">Open the Analyzer</a>
+</div>
+{% endblock %}
